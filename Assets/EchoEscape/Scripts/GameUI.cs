@@ -10,22 +10,44 @@ public class GameUI : MonoBehaviour
     Text sonarStatus;
     Text collectibleText;
     Text goalText;
+    bool listenersWired;
 
     void Awake()
     {
-        menuPanel = transform.Find("MenuPanel").gameObject;
-        hudPanel = transform.Find("HudPanel").gameObject;
-        victoryPanel = transform.Find("VictoryPanel").gameObject;
-        gameOverPanel = transform.Find("GameOverPanel").gameObject;
-        Transform status = hudPanel.transform.Find("CooldownText");
-        if (status != null)
-            sonarStatus = status.GetComponent<Text>();
-        Transform counter = hudPanel.transform.Find("CollectibleText");
-        if (counter != null)
-            collectibleText = counter.GetComponent<Text>();
-        goalText = hudPanel.GetComponent<Text>();
+        Bind();
+    }
+
+    void Bind()
+    {
+        menuPanel = FindChild(menuPanel, "MenuPanel");
+        hudPanel = FindChild(hudPanel, "HudPanel");
+        victoryPanel = FindChild(victoryPanel, "VictoryPanel");
+        gameOverPanel = FindChild(gameOverPanel, "GameOverPanel");
+        if (hudPanel == null)
+            return;
+
+        if (sonarStatus == null)
+        {
+            Transform status = hudPanel.transform.Find("CooldownText");
+            if (status != null)
+                sonarStatus = status.GetComponent<Text>();
+        }
+
+        if (collectibleText == null)
+        {
+            Transform counter = hudPanel.transform.Find("CollectibleText");
+            if (counter != null)
+                collectibleText = counter.GetComponent<Text>();
+        }
+
+        if (goalText == null)
+            goalText = hudPanel.GetComponent<Text>();
 
         GameController controller = FindAnyObjectByType<GameController>();
+        if (controller == null || listenersWired)
+            return;
+
+        listenersWired = true;
         foreach (Button button in GetComponentsInChildren<Button>(true))
         {
             switch (button.name)
@@ -44,6 +66,15 @@ public class GameUI : MonoBehaviour
                     break;
             }
         }
+    }
+
+    GameObject FindChild(GameObject current, string name)
+    {
+        if (current != null)
+            return current;
+
+        Transform child = transform.Find(name);
+        return child != null ? child.gameObject : null;
     }
 
     public void ShowLevel()
@@ -70,6 +101,11 @@ public class GameUI : MonoBehaviour
 
     public void SetDefeatMessage(string message)
     {
+        if (gameOverPanel == null)
+            Bind();
+        if (gameOverPanel == null)
+            return;
+
         Transform body = gameOverPanel.transform.Find("Body");
         if (body != null)
         {
@@ -81,9 +117,16 @@ public class GameUI : MonoBehaviour
 
     public void Show(GameState state)
     {
-        menuPanel.SetActive(state == GameState.Menu);
-        hudPanel.SetActive(state == GameState.Playing);
-        victoryPanel.SetActive(state == GameState.Won);
-        gameOverPanel.SetActive(state == GameState.Lost);
+        if (menuPanel == null || hudPanel == null || victoryPanel == null || gameOverPanel == null)
+            Bind();
+
+        if (menuPanel != null)
+            menuPanel.SetActive(state == GameState.Menu);
+        if (hudPanel != null)
+            hudPanel.SetActive(state == GameState.Playing);
+        if (victoryPanel != null)
+            victoryPanel.SetActive(state == GameState.Won);
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(state == GameState.Lost);
     }
 }

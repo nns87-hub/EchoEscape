@@ -92,6 +92,39 @@ public static class PrototypeBuilder
         }
     }
 
+    [MenuItem("Echo Escape/Build Web")]
+    public static void BuildWeb()
+    {
+        try
+        {
+            if (EditorApplication.isPlaying)
+                throw new System.InvalidOperationException("Exit Play mode before building.");
+
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            string directory = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Builds/WebGL");
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+            Directory.CreateDirectory(directory);
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = directory,
+                target = BuildTarget.WebGL,
+                targetGroup = BuildTargetGroup.WebGL
+            };
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new System.InvalidOperationException("Web build result: " + report.summary.result);
+
+            Debug.Log("Echo Escape Web build succeeded at " + directory);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogException(exception);
+        }
+    }
+
     static void TryBuildFromFlag()
     {
         if (EditorApplication.isCompiling || EditorApplication.isPlaying || EditorApplication.isUpdating)

@@ -199,7 +199,13 @@ public static class EchoEscapeFactory
         scaler.referenceResolution = new Vector2(1280f, 720f);
         scaler.matchWidthOrHeight = 0.5f;
         canvasObject.AddComponent<GraphicRaycaster>();
-        canvasObject.AddComponent<GameUI>();
+        RectTransform canvasRect = canvasObject.GetComponent<RectTransform>();
+        canvasRect.localScale = Vector3.one;
+        canvasRect.anchorMin = Vector2.zero;
+        canvasRect.anchorMax = Vector2.one;
+        canvasRect.pivot = new Vector2(0.5f, 0.5f);
+        canvasRect.offsetMin = Vector2.zero;
+        canvasRect.offsetMax = Vector2.zero;
 
         MakePanel(
             canvasObject.transform,
@@ -226,6 +232,7 @@ public static class EchoEscapeFactory
             false,
             "RetryButton",
             "Retry");
+        canvasObject.AddComponent<GameUI>();
 
         var events = new GameObject("EventSystem");
         events.transform.SetParent(parent, false);
